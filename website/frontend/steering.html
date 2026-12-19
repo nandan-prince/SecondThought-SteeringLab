@@ -6,7 +6,7 @@
 <section class="explore" id="experimental">
 
 <div class="intro">
-<div><h1 class="lab-title">Steering Lab</h1>
+<div><h1 class="lab-title">{{ "Activation Steering Lab" if lab_only else "Steering Lab" }}</h1>
 </div>
 <div class="lab-toolbar"><button type="button" class="task-trigger" popovertarget="task-controls">Task: <span id="task-label">Rewrite</span></button><div class="model-state"><span id="model-dot" class="status-dot loading"></span><span id="model-status">Connecting to the model…</span><button id="reconnect" hidden>Reconnect</button>
 </div>

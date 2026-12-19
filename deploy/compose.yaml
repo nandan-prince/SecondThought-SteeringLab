@@ -1,7 +1,7 @@
-name: secondthought-demo
+name: steering-llms
 services:
   app:
-    image: secondthought-lab:cpu
+    image: steering-llms:cpu
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -10,6 +10,7 @@ services:
     restart: unless-stopped
     init: true
     environment:
+      STEERING_LLMS_LAB_ONLY: "true"
       SECONDTHOUGHT_WEBSITE_DEVICE: cpu
       SECONDTHOUGHT_WEBSITE_PRECISION: float32
       HF_HOME: /cache/huggingface

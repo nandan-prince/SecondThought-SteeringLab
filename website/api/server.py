@@ -32,6 +32,7 @@ from secondthought.lab.evidence import layer_evidence_profiles
 
 logger = logging.getLogger(__name__)
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
+LAB_ONLY = os.getenv("STEERING_LLMS_LAB_ONLY", "").lower() in {"1", "true", "yes"}
 _asset_digest = hashlib.sha256()
 for _asset in sorted((FRONTEND / 'assets').rglob('*')):
     if _asset.is_file() and _asset.suffix in {'.js', '.css'}:
@@ -88,7 +89,7 @@ def load_scorer():
     return scorer
 
 
-def create_app(service=None, *, service_factory=None, scorer_factory=None) -> FastAPI:
+def create_app(service=None, *, service_factory=None, scorer_factory=None, lab_only: bool = False) -> FastAPI:
     """scorer_factory loads the inspector scores; without one, scoring is reported as disabled."""
     @asynccontextmanager
     async def lifespan(app):
@@ -138,7 +139,7 @@ def create_app(service=None, *, service_factory=None, scorer_factory=None) -> Fa
             if app.state.manager:
                 await app.state.manager.close()
 
-    app = FastAPI(title="SecondThought steering API", lifespan=lifespan)
+    app = FastAPI(title="Steering LLMs API" if lab_only else "SecondThought steering API", lifespan=lifespan)
     app.state.status = "loading"
     app.state.manager = None
     app.state.scorer = None
@@ -298,14 +299,19 @@ def create_app(service=None, *, service_factory=None, scorer_factory=None) -> Fa
 
     templates = Jinja2Templates(directory=str(FRONTEND))
 
-    def page_handler(page: str):
+    def page_handler(page: str, *, path: str | None = None):
         async def render(request: Request):
             _, title, description = PAGES[page]
+            if lab_only:
+                title = "Activation Steering Lab"
+                description = "An interactive research lab for activation steering in language models."
             return templates.TemplateResponse(
                 request=request,
                 name="index.html" if page == "home" else f"{page}.html",
                 context=dict(
                     page=page, title=title, description=description,
+                    brand="Steering LLMs" if lab_only else "SecondThought",
+                    header_note="Activation steering research lab" if lab_only else "A little pause. A better message.",
                     frontend_assets=FRONTEND_ASSETS,
                     rewrite_prompt=BASE_REWRITE_PROMPT, layers=layer_manifest(),
                     task_presets=TASKS,
@@ -321,39 +327,47 @@ def create_app(service=None, *, service_factory=None, scorer_factory=None) -> Fa
                     steering_features=[get_catalog().features[key].label for key in HOME_STEERING_FEATURES]
                     if page == "home" else [],
                     extension_api_url=EXTENSION_API_URL,
-                    navigation=[(key, path, label) for key, (path, label, _) in PAGES.items()],
+                    navigation=[] if lab_only else
+                    [(key, page_path, label) for key, (page_path, label, _) in PAGES.items()],
+                    lab_only=lab_only,
                 ),
             )
         return render
 
-    for page, (path, _, _) in PAGES.items():
-        app.add_api_route(path, page_handler(page), response_class=HTMLResponse,
-                          include_in_schema=False, name=f"{page}_page")
+    if lab_only:
+        app.add_api_route("/", page_handler("steering"), response_class=HTMLResponse,
+                          include_in_schema=False, name="steering_page")
+    else:
+        for page, (path, _, _) in PAGES.items():
+            app.add_api_route(path, page_handler(page), response_class=HTMLResponse,
+                              include_in_schema=False, name=f"{page}_page")
 
     def redirect_handler(destination):
         async def redirect():
             return RedirectResponse(destination, status_code=307)
         return redirect
 
-    for old_path, target in (("/steering", "/explore"),
-                             ("/extension", "/community"), ("/about", "/community")):
+    redirects = (("/explore", "/"), ("/steering", "/")) if lab_only else (
+        ("/steering", "/explore"), ("/extension", "/community"), ("/about", "/community"))
+    for old_path, target in redirects:
         app.add_api_route(old_path, redirect_handler(target), include_in_schema=False)
 
-    @app.get(WINDOWS_SETUP, include_in_schema=False)
-    async def windows_setup():
-        return Response(
-            (SCRIPTS / "SecondThought-Setup-Windows.cmd").read_bytes(),
-            media_type="application/octet-stream",
-            headers={"Content-Disposition": 'attachment; filename="SecondThought-Setup.cmd"'},
-        )
+    if not lab_only:
+        @app.get(WINDOWS_SETUP, include_in_schema=False)
+        async def windows_setup():
+            return Response(
+                (SCRIPTS / "SecondThought-Setup-Windows.cmd").read_bytes(),
+                media_type="application/octet-stream",
+                headers={"Content-Disposition": 'attachment; filename="SecondThought-Setup.cmd"'},
+            )
 
-    @app.get(MAC_SETUP, include_in_schema=False)
-    async def mac_setup():
-        return Response(
-            mac_setup_zip(),
-            media_type="application/zip",
-            headers={"Content-Disposition": 'attachment; filename="SecondThought-Setup-macOS.zip"'},
-        )
+        @app.get(MAC_SETUP, include_in_schema=False)
+        async def mac_setup():
+            return Response(
+                mac_setup_zip(),
+                media_type="application/zip",
+                headers={"Content-Disposition": 'attachment; filename="SecondThought-Setup-macOS.zip"'},
+            )
 
     # A versioned prefix also versions every relative ES-module import.
     app.mount(FRONTEND_ASSETS, FrontendFiles(directory=FRONTEND / 'assets'), name='versioned_assets')
@@ -361,7 +375,7 @@ def create_app(service=None, *, service_factory=None, scorer_factory=None) -> Fa
     return app
 
 
-app = create_app(scorer_factory=load_scorer)
+app = create_app(scorer_factory=load_scorer, lab_only=LAB_ONLY)
 
 
 def main():

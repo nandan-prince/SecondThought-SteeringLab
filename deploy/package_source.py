@@ -5,7 +5,7 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ('pyproject.toml', 'uv.lock', 'README.md', '.dockerignore')
-DIRECTORIES = ('src', 'website', 'extension/frontend', 'artifacts', 'deploy')
+DIRECTORIES = ('src', 'website', 'artifacts', 'deploy')
 
 
 def package_source(root: Path, destination: Path):
