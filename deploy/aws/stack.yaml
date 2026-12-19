@@ -163,10 +163,7 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: repo:nandan-prince/SecondThought-SteeringLab:ref:refs/heads/master
-                token.actions.githubusercontent.com:repository_id: "1469321052"
-                token.actions.githubusercontent.com:repository_owner_id: "29831911"
-                token.actions.githubusercontent.com:ref: refs/heads/master
+                token.actions.githubusercontent.com:sub: repo:nandan-prince@29831911/SecondThought-SteeringLab@1469321052:ref:refs/heads/master
       Policies:
         - PolicyName: DeploySteeringLlmsRelease
           PolicyDocument:
