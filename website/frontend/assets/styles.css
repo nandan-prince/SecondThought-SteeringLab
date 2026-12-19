@@ -6,16 +6,38 @@
   --purple: #7955db;
   --pale: #f5f1fd;
   --teal: #48baa9;
+  --page: #fdfdfc;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-subtle: #fbfafd;
+  --shadow: #35264518;
   font-family: "DM Sans", sans-serif;
   color: var(--ink);
-  background: #fdfdfc;
+  background: var(--page);
   font-synthesis: none;
+}
+[data-theme="dark"] {
+  --ink: #f0edf7;
+  --muted: #aaa5b7;
+  --line: #303544;
+  --purple: #ae91ff;
+  --pale: #28233a;
+  --teal: #65d4c2;
+  --page: #0e1118;
+  --surface: #171b25;
+  --surface-raised: #1c2130;
+  --surface-subtle: #202534;
+  --shadow: #05060a80;
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--page);
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 button,
 input,
@@ -69,6 +91,7 @@ summary:focus-visible {
   justify-content: space-between;
   padding: 0 4.4%;
   gap: 30px;
+  background: color-mix(in srgb, var(--page) 92%, transparent);
 }
 .brand {
   font-family: Manrope, sans-serif;
@@ -112,6 +135,37 @@ nav a.nav-active {
   font-size: 11px;
   color: #92909a;
 }
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 5px 18px var(--shadow);
+}
+.theme-icon {
+  grid-area: 1 / 1;
+  font-size: 17px;
+  line-height: 1;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.theme-icon-sun,
+[data-theme="dark"] .theme-icon-moon {
+  opacity: 0;
+  transform: scale(0.55) rotate(-35deg);
+}
+[data-theme="dark"] .theme-icon-sun {
+  opacity: 1;
+  transform: scale(1) rotate(0);
+}
 .skip-link {
   position: absolute;
   left: 15px;
@@ -121,6 +175,9 @@ nav a.nav-active {
   top: 12px;
   background: white;
   z-index: 20;
+}
+[data-theme="dark"] .skip-link:focus {
+  background: var(--surface-raised);
 }
 .explore {
   max-width: 1400px;
