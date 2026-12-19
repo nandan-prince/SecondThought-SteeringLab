@@ -1,0 +1,47 @@
+name: Deploy Steering LLMs
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/deploy-steering-llms.yml
+      - artifacts/**
+      - deploy/**
+      - src/**
+      - website/**
+      - pyproject.toml
+      - uv.lock
+      - README.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: steering-llms-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy CPU lab to AWS
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out release
+        uses: actions/checkout@v6
+
+      - name: Authenticate to AWS with GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::780603797707:role/steering-llms-github-deploy
+          role-session-name: steering-llms-${{ github.run_id }}
+          aws-region: us-east-2
+          allowed-account-ids: "780603797707"
+
+      - name: Package, deploy, and verify
+        env:
+          AWS_REGION: us-east-2
+          STACK_NAME: steering-llms-dev
+          RELEASE_ID: ${{ github.sha }}-${{ github.run_number }}
+        run: deploy/aws/deploy_release.sh

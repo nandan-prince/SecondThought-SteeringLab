@@ -9,6 +9,10 @@ Parameters:
   LatestAmiId:
     Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
     Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+  GitHubOidcProviderArn:
+    Type: String
+    Default: arn:aws:iam::780603797707:oidc-provider/token.actions.githubusercontent.com
+    Description: Existing GitHub Actions OIDC provider in this AWS account.
 
 Resources:
   Vpc:
@@ -144,6 +148,58 @@ Resources:
     Properties:
       Roles: [!Ref InstanceRole]
 
+  GitHubDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: steering-llms-github-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Ref GitHubOidcProviderArn
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: repo:nandan-prince/SecondThought-SteeringLab:ref:refs/heads/master
+                token.actions.githubusercontent.com:repository_id: "1469321052"
+                token.actions.githubusercontent.com:repository_owner_id: "29831911"
+                token.actions.githubusercontent.com:ref: refs/heads/master
+      Policies:
+        - PolicyName: DeploySteeringLlmsRelease
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadDeploymentStack
+                Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Sub arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${AWS::StackName}/*
+              - Sid: UploadRelease
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "${SourceBucket.Arn}/releases/*"
+              - Sid: UseRunShellScript
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource: !Sub arn:aws:ssm:${AWS::Region}::document/AWS-RunShellScript
+              - Sid: DeployToTaggedInstance
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource: !Sub arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:instance/*
+                Condition:
+                  StringEquals:
+                    ssm:resourceTag/Project: SteeringLLMs
+                    ssm:resourceTag/Environment: dev
+              - Sid: ReadDeploymentCommand
+                Effect: Allow
+                Action: ssm:GetCommandInvocation
+                Resource: "*"
+      Tags:
+        - {Key: Project, Value: SteeringLLMs}
+        - {Key: Environment, Value: dev}
+
   Instance:
     Type: AWS::EC2::Instance
     DependsOn: DefaultRoute
@@ -201,3 +257,5 @@ Outputs:
     Value: !Sub "steering-llms.${ElasticIp}.sslip.io"
   SourceBucketName:
     Value: !Ref SourceBucket
+  GitHubDeployRoleArn:
+    Value: !GetAtt GitHubDeployRole.Arn

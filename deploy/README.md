@@ -75,12 +75,20 @@ you control before treating this as a durable production identity.
 
 ## Release updates
 
-1. Run `deploy/package_source.py` to create a credential-free source archive.
-2. Upload it under `releases/` in the stack's `SourceBucketName` output.
-3. Run `deploy/aws/install_release.sh` on the instance through
-   `AWS-RunShellScript`, passing the S3 URI, region, public host, and a unique
-   release ID.
-4. Verify the HTTPS readiness endpoint and one nonzero steering request.
+Pushes to `master` that change runtime or deployment files run
+`.github/workflows/deploy-steering-llms.yml`. GitHub exchanges its OIDC token for
+short-lived AWS credentials; the repository has no long-lived AWS keys or
+deployment secrets. The IAM trust is restricted to this repository's immutable
+ID, owner ID, and `master` branch.
+
+The workflow calls `deploy/aws/deploy_release.sh`, which can also be run from an
+authenticated local shell. It packages a credential-free source archive,
+uploads it under `releases/` in the stack's private bucket, invokes the installer
+through Systems Manager, waits for completion, and checks public HTTPS readiness.
+
+Manual workflow runs are available under **Actions → Deploy Steering LLMs → Run
+workflow** in GitHub. The workflow concurrency group serializes releases rather
+than interrupting an in-progress model deployment.
 
 The installer builds before replacing the running containers, validates the
 catalog, caches the pinned model, waits for model readiness, and then starts the
