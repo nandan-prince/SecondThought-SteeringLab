@@ -329,3 +329,61 @@
 /* Steadier updates: reserve two lines under each value so cards don't change height. The chart animates in steering.js. */
 .quality-metrics .metric-detail { min-height:2.9em; }
 @media (prefers-reduced-motion: reduce) { .quality-metrics .metric-value { transition:none; } }
+
+/* Dark research workspace: preserve feature colours while reducing glare. */
+[data-theme="dark"] .page-steering {
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 82% 0%,#35235b30,transparent 34rem),
+    radial-gradient(circle at 8% 46%,#153f4930,transparent 30rem),
+    var(--page);
+}
+[data-theme="dark"] .page-steering .site-header {
+  background:#10141ce8;
+  border-bottom-color:var(--line);
+  backdrop-filter:blur(14px);
+}
+[data-theme="dark"] .page-steering .brand-mark { background:#e8e0ff; color:#15111e; }
+[data-theme="dark"] .page-steering button:hover:not(:disabled) { border-color:#65568b; }
+[data-theme="dark"] .page-steering :is(.writing-card,.response-inspector,.experiment-settings,.layer-guide,.task-popover,.mix-precision-popover,.mix-layer-popover) {
+  color:var(--ink);
+  background:var(--surface);
+  border-color:var(--line);
+  box-shadow:0 18px 55px var(--shadow);
+}
+[data-theme="dark"] .page-steering .output-card { background:linear-gradient(135deg,#211b31,#171b25 58%); }
+[data-theme="dark"] .page-steering .feature-mixer { background:linear-gradient(145deg,#211b31,#152229); }
+[data-theme="dark"] .page-steering .scene-glow { background:radial-gradient(ellipse,#7955db24,transparent 68%); }
+[data-theme="dark"] .page-steering :is(.setup-field select,.layer-evidence-toolbar select,.prompt-editor #system-prompt,.budget-controls input) {
+  color:var(--ink);
+  background:var(--surface-subtle);
+  border-color:var(--line);
+}
+[data-theme="dark"] .page-steering .setup-field select:disabled { -webkit-text-fill-color:var(--ink); }
+[data-theme="dark"] .page-steering .setup-badge { color:#c6b7df; background:#282238; border-color:#453a5d; }
+[data-theme="dark"] .page-steering :is(.quality-metrics>div,.empty-curve,.curve-empty-label) { background:var(--surface-subtle); border-color:#34394b; }
+[data-theme="dark"] .page-steering .curve-grid>span { border-color:#39334a; }
+[data-theme="dark"] .page-steering .inspection-values>div { border-color:#2b3040; }
+[data-theme="dark"] .page-steering .active-layer-chip { background:#262034; border-color:#51446e; }
+[data-theme="dark"] .page-steering .trend-toggle { background:var(--surface-subtle); border-color:var(--line); }
+[data-theme="dark"] .page-steering .trend-toggle button[aria-pressed="true"] { color:#e4dcff; background:#342b4d; }
+[data-theme="dark"] .page-steering :is(.trend-grid) { stroke:#34394a; }
+[data-theme="dark"] .page-steering .trend-dot { stroke:var(--surface); }
+[data-theme="dark"] .page-steering .trend-label { stroke:var(--surface); }
+[data-theme="dark"] .page-steering .trend-empty { border-color:#3a4050; }
+[data-theme="dark"] .page-steering .layer.focused .layer-fin { outline-color:#a69abf; }
+[data-theme="dark"] .page-steering .layer:not(.selected) .layer-fin { background:#252a37; border-color:#454d61; }
+[data-theme="dark"] .page-steering .layer:not(.selected) .layer-label { color:#858da0; }
+[data-theme="dark"] .page-steering .word-new { color:#f3edff; background:#4b376d; }
+[data-theme="dark"] .page-steering .error-box { color:#ffdcdc; background:#40252c; }
+[data-theme="dark"] .page-steering .mix-web-ring { stroke:#454b5d; }
+[data-theme="dark"] .page-steering .mix-web-ring[fill="#f7f8fc"] { fill:#1b202b; }
+[data-theme="dark"] .page-steering .mix-web-shape { stroke:#ae91ff; }
+[data-theme="dark"] .page-steering input { color:var(--ink); }
+[data-theme="dark"] .page-steering :is(.focused-vector-note,.focused-evidence-note,.evidence-heading,.layer-mode-bar,.active-layers,.layer-evidence-toolbar>label,.layer-evidence-legend,.layer-profile-note,.inspection-tabs button,.inspection-panel h3,.quality-metrics dt,.quality-metrics .metric-detail,.inspector-note,.inspector-footnote p,.inspection-values dt,.inspection-values dd,.curve-empty-label strong,.curve-empty-label span,.curve-axis,.mix-target,.mix-axis-status,.card-bottom,.small-note) { color:#b0a9bd; }
+[data-theme="dark"] .page-steering :is(.settings-heading h2,.mix-title h2,.card-heading,.inspector-footnote strong) { color:var(--ink); }
+[data-theme="dark"] .page-steering ::selection { color:#15111e; background:#bca5ff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-icon { transition:none; }
+}
