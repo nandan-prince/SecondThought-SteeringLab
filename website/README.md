@@ -53,20 +53,11 @@ The website API currently runs from the repository checkout, not a standalone wh
 
 ## The extension download
 
-The Community page (`/community`) is the extension's home, written for people
-who have never opened a terminal. It offers exactly two downloads, a
-double-click setup file for Windows (`/downloads/SecondThought-Setup-Windows.cmd`)
-or Mac (`/downloads/SecondThought-Setup-macOS.zip`, zipped so the `.command`
-file stays runnable), picked for the visitor's computer. Both just run the
-installers in `scripts/`. Three short steps and an FAQ follow, and the page
-checks live whether the extension's service is running. Developer instructions
-are on the [wiki](https://github.com/ayman-tech/SecondThought/wiki), not on the
-page.
-
-The service it checks is `SECONDTHOUGHT_EXTENSION_API_URL` (default
-`http://127.0.0.1:8000`). On the extension side, `SECONDTHOUGHT_WEBSITE_ORIGINS`
-(extension API) and `SITE_URL` (`extension/frontend/settings.js`) are the
-matching switches.
+The Community page (`/community`) serves `/downloads/SecondThought-Extension.zip`.
+Extract it to a folder you plan to keep and run the setup file for macOS or
+Windows. Setup installs the locked Python dependencies and downloads the model.
+Load the extracted `extension/frontend` folder in your browser using Developer
+mode. The rewriting service runs on your computer at `127.0.0.1:8000`.
 
 ## Pages and layer controls
 

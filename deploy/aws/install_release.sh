@@ -26,7 +26,6 @@ docker volume create steering-llms-caddy-config >/dev/null
 docker network inspect steering-llms >/dev/null 2>&1 || docker network create steering-llms >/dev/null
 
 docker run --rm \
-  -e STEERING_LLMS_LAB_ONLY=true \
   -e SECONDTHOUGHT_WEBSITE_DEVICE=cpu \
   -e SECONDTHOUGHT_WEBSITE_PRECISION=float32 \
   -e HF_HOME=/cache/huggingface \
@@ -43,7 +42,7 @@ docker run -d \
   --security-opt no-new-privileges:true \
   --log-opt max-size=10m \
   --log-opt max-file=3 \
-  -e STEERING_LLMS_LAB_ONLY=true \
+  -e STEERING_LLMS_LAB_ONLY=false \
   -e SECONDTHOUGHT_WEBSITE_DEVICE=cpu \
   -e SECONDTHOUGHT_WEBSITE_PRECISION=float32 \
   -e HF_HOME=/cache/huggingface \

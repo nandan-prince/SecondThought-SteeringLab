@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
     init: true
     environment:
-      STEERING_LLMS_LAB_ONLY: "true"
+      STEERING_LLMS_LAB_ONLY: "false"
       SECONDTHOUGHT_WEBSITE_DEVICE: cpu
       SECONDTHOUGHT_WEBSITE_PRECISION: float32
       HF_HOME: /cache/huggingface

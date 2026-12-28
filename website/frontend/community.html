@@ -9,13 +9,11 @@
     <h1 id="community-title">Keep the thought.<br><span>Find the words.</span></h1>
     <p>SecondThought notices heated or casual wording while you type and offers a calmer, clearer version before you hit send.</p>
     <div class="landing-actions">
-      <a class="landing-button landing-primary setup-button" href="/downloads/SecondThought-Setup-Windows.cmd"
-         data-windows="/downloads/SecondThought-Setup-Windows.cmd" data-mac="/downloads/SecondThought-Setup-macOS.zip">
-        <span class="setup-label">Download for Windows</span> <span aria-hidden="true">↓</span>
+      <a class="landing-button landing-primary setup-button" href="{{ extension_download }}">
+        Download for macOS and Windows <span aria-hidden="true">↓</span>
       </a>
       <a class="landing-button landing-outline" href="#install">How to set it up</a>
     </div>
-    <p class="setup-other">Not on Windows? <button type="button" class="link-button" data-switch-os>Get the Mac version</button></p>
   </section>
 
   <section class="landing-products">
@@ -47,7 +45,7 @@
       </div>
     </article>
 
-    <section class="landing-product install" id="install" data-api="{{ extension_api_url }}" aria-labelledby="install-title">
+    <section class="landing-product install" id="install" aria-labelledby="install-title">
       <header class="install-head">
         <p class="landing-audience">Get started</p>
         <h2 id="install-title">Set it up in three steps.</h2>
@@ -64,18 +62,10 @@
         <li class="install-step">
           <span class="step-number" aria-hidden="true">1</span>
           <h3>Download and open the setup</h3>
-          <a class="landing-button landing-primary setup-button" href="/downloads/SecondThought-Setup-Windows.cmd"
-             data-windows="/downloads/SecondThought-Setup-Windows.cmd" data-mac="/downloads/SecondThought-Setup-macOS.zip">
-            <span class="setup-label">Download for Windows</span> <span aria-hidden="true">↓</span>
+          <a class="landing-button landing-primary setup-button" href="{{ extension_download }}">
+            Download extension ZIP <span aria-hidden="true">↓</span>
           </a>
-          <div class="os-help" data-os="windows">
-            <p>Open the file. A window sets everything up on its own, including the writing model. Leave it running for about 5 minutes.</p>
-            <p class="friendly-note"><strong>“Windows protected your PC”?</strong> That's normal for new apps. Click <span class="ui-label">More info</span>, then <span class="ui-label">Run anyway</span>.</p>
-          </div>
-          <div class="os-help" data-os="mac" hidden>
-            <p>Open the file to unzip it, then double-click <span class="ui-label">SecondThought Setup</span>. A window sets everything up, including the writing model. Leave it running for about 5 minutes.</p>
-            <p class="friendly-note"><strong>Mac won't open it?</strong> Go to <span class="ui-label">System Settings</span> → <span class="ui-label">Privacy &amp; Security</span>, scroll down and click <span class="ui-label">Open Anyway</span>.</p>
-          </div>
+          <p>Extract the ZIP to a folder you plan to keep. On Mac, open <strong>SecondThought-Setup-macOS.command</strong>. On Windows, open <strong>SecondThought-Setup-Windows.cmd</strong>. Setup downloads the writing model and its dependencies.</p>
         </li>
 
         <li class="install-step">
@@ -98,7 +88,6 @@
         </li>
       </ol>
 
-      <p class="service-status" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span class="label">Checking whether SecondThought is running…</span></p>
     </section>
 
     <section class="landing-product help" aria-labelledby="faq-title">
@@ -132,11 +121,11 @@
           </details>
           <details>
             <summary>How do I update?</summary>
-            <p>Download and open the setup again, then click ↻ on SecondThought in your browser's extensions page.</p>
+            <p>Download and extract the new release, run its setup, then load its frontend folder in your browser. Remove the old extension entry when you switch.</p>
           </details>
           <details>
             <summary>How do I remove it?</summary>
-            <p>Click <span class="ui-label">Remove</span> on SecondThought in your browser's extensions page. Then delete the SecondThought folder in your home folder and the shortcut on your Desktop.</p>
+            <p>Click <span class="ui-label">Remove</span> on SecondThought in your browser's extensions page. Then delete the folder you extracted and the shortcut on your Desktop.</p>
           </details>
         </div>
       </div>

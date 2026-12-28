@@ -41,7 +41,13 @@ fi
 
 # 2. The project: git if it's there, a download if not.
 step "Getting SecondThought"
-if command -v git >/dev/null 2>&1; then
+if [ "${SECONDTHOUGHT_BUNDLED:-}" = 1 ]; then
+    if [ ! -f "$EXTENSION_DIR/manifest.json" ] || [ ! -f "$DIR/uv.lock" ]; then
+        warn "Extract the full SecondThought ZIP before running setup."
+        exit 1
+    fi
+    note "Using the files from the downloaded release."
+elif command -v git >/dev/null 2>&1; then
     if [ -d "$DIR/.git" ]; then
         git -C "$DIR" pull --ff-only --quiet
         note "Updated to the latest version."
@@ -59,7 +65,7 @@ fi
 # 3. Python and packages.
 step "Installing what it needs (a few minutes the first time)"
 unset VIRTUAL_ENV  # always use SecondThought's own environment
-(cd "$DIR" && uv sync --extra evaluation)
+(cd "$DIR" && uv sync --locked --no-dev --extra evaluation)
 note "Done."
 
 # 4. The rewriting model, from Hugging Face.

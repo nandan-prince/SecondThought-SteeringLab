@@ -4,8 +4,13 @@ from pathlib import Path
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ('pyproject.toml', 'uv.lock', 'README.md', '.dockerignore')
-DIRECTORIES = ('src', 'website', 'artifacts', 'deploy')
+FILES = (
+    'pyproject.toml', 'uv.lock', 'README.md', '.dockerignore',
+    'scripts/SecondThought-Setup-macOS.command',
+    'scripts/SecondThought-Setup-Windows.cmd',
+    'scripts/install.sh', 'scripts/install.ps1', 'scripts/get_model.py',
+)
+DIRECTORIES = ('src', 'website', 'artifacts', 'deploy', 'extension')
 
 
 def package_source(root: Path, destination: Path):
@@ -17,7 +22,7 @@ def package_source(root: Path, destination: Path):
         relative = path.relative_to(root)
         if any((root / Path(*relative.parts[:i])).is_symlink() for i in range(1, len(relative.parts)+1)):
             continue
-        if any(part in ('__pycache__', '.venv', '.ipynb_checkpoints', '.git') for part in relative.parts):
+        if any(part in ('__pycache__', '.venv', '.ipynb_checkpoints', '.git', 'node_modules') for part in relative.parts):
             continue
         if path.name.startswith('.env') or path.suffix in ('.pyc', '.pem', '.key', '.env'):
             continue

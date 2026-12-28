@@ -16,6 +16,8 @@ COPY src/ ./src/
 COPY website/ ./website/
 COPY artifacts/ ./artifacts/
 COPY deploy/ ./deploy/
+COPY extension/ ./extension/
+COPY scripts/SecondThought-Setup-macOS.command scripts/SecondThought-Setup-Windows.cmd scripts/install.sh scripts/install.ps1 scripts/get_model.py ./scripts/
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev \
     && if [ "$TORCH_BACKEND" = "cu128" ]; then \
          uv pip install --python /app/.venv/bin/python --torch-backend=cu128 \

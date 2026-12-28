@@ -1,8 +1,8 @@
 # Steering LLMs deployment
 
-The production deployment serves only the activation-steering research lab under
-the **Steering LLMs** name. It does not register the SecondThought home,
-Community, Evaluation, extension-download, or extension-service routes.
+The production deployment serves SecondThought Home, Steering Lab, Community,
+and Evaluation on the existing HTTPS hostname. Community offers a ZIP with the
+unpacked browser extension and its local rewriting service.
 
 ## Deployed architecture
 
@@ -25,7 +25,7 @@ and release process is in `deploy/aws/install_release.sh`.
 The container sets:
 
 ```text
-STEERING_LLMS_LAB_ONLY=true
+STEERING_LLMS_LAB_ONLY=false
 SECONDTHOUGHT_WEBSITE_DEVICE=cpu
 SECONDTHOUGHT_WEBSITE_PRECISION=float32
 ```

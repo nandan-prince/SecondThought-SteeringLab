@@ -1,9 +1,10 @@
 #!/bin/sh
-# Double-click setup for macOS. It runs install.sh from GitHub, the same as
-# pasting the Terminal command from the website.
+set -eu
+cd "$(dirname "$0")"
+export SECONDTHOUGHT_HOME="$(pwd -P)" SECONDTHOUGHT_BUNDLED=1
 echo "Setting up SecondThought. The first time takes about 5 minutes."
 echo
-curl -fsSL https://raw.githubusercontent.com/ayman-tech/SecondThought/master/scripts/install.sh | sh
+/bin/sh scripts/install.sh
 echo
 printf 'Press Return to close this window.'
 read -r _

@@ -41,7 +41,12 @@ if ($drive.Free -lt 4GB) { Warn "Only $([math]::Round($drive.Free / 1GB, 1)) GB 
 
 # 2. The project: git if it's there, a zip download if not.
 Step "Getting SecondThought"
-if (Get-Command git -ErrorAction SilentlyContinue) {
+if ($env:SECONDTHOUGHT_BUNDLED -eq "1") {
+    if (!(Test-Path (Join-Path $ExtensionDir "manifest.json")) -or !(Test-Path (Join-Path $Dir "uv.lock"))) {
+        throw "Extract the full SecondThought ZIP before running setup."
+    }
+    Note "Using the files from the downloaded release."
+} elseif (Get-Command git -ErrorAction SilentlyContinue) {
     if (Test-Path (Join-Path $Dir ".git")) {
         git -C $Dir pull --ff-only --quiet; Check "Updating"
         Note "Updated to the latest version."
@@ -66,7 +71,7 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
 Step "Installing what it needs (a few minutes the first time)"
 Remove-Item Env:VIRTUAL_ENV -ErrorAction SilentlyContinue  # always use SecondThought's own environment
 Push-Location $Dir
-try { uv sync --extra evaluation; Check "Installing packages" } finally { Pop-Location }
+try { uv sync --locked --no-dev --extra evaluation; Check "Installing packages" } finally { Pop-Location }
 Note "Done."
 
 # 4. The rewriting model, from Hugging Face.

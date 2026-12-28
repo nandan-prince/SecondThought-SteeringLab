@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import io
 from contextlib import asynccontextmanager
+from functools import lru_cache
 import json
 import logging
 import os
@@ -49,9 +50,6 @@ class FrontendFiles(StaticFiles):
         return response
 
 
-# The extension's local service, which the Community page checks is running.
-# Points at this machine until we deploy; set it to switch, no code changes needed.
-EXTENSION_API_URL = os.getenv("SECONDTHOUGHT_EXTENSION_API_URL", "http://127.0.0.1:8000")
 TERMINAL = {"completed", "cancelled", "error"}
 # The public lab exposes a subset of the research catalog.
 HOME_STEERING_FEATURES = ("formality", "fluency", "empathy", "politeness")
@@ -64,20 +62,48 @@ PAGES = {
 
 
 # Double-click setup files, the only downloads the Community page offers.
-SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+EXTENSION_DOWNLOAD = "/downloads/SecondThought-Extension.zip"
 WINDOWS_SETUP = "/downloads/SecondThought-Setup-Windows.cmd"
 MAC_SETUP = "/downloads/SecondThought-Setup-macOS.zip"
 
 
-def mac_setup_zip() -> bytes:
-    """The macOS setup file in a zip, because a plain download loses its run permission."""
+@lru_cache(maxsize=1)
+def extension_setup_zip() -> bytes:
+    """Package the browser files and local service from the same release."""
+    root = Path(__file__).resolve().parents[2]
+    files = {
+        name: name for name in (
+            "README.md", "pyproject.toml", "uv.lock", "scripts/install.sh",
+            "scripts/install.ps1", "scripts/get_model.py",
+            "extension/frontend/manifest.json", "extension/api/config.toml",
+        )
+    }
+    for name in ("SecondThought-Setup-macOS.command", "SecondThought-Setup-Windows.cmd"):
+        files[f"scripts/{name}"] = name
+    for directory, suffixes in (
+        ("src", {".py"}),
+        ("extension/api", {".py"}),
+        ("extension/frontend", {".js", ".css", ".html", ".png"}),
+    ):
+        for path in sorted((root / directory).rglob("*")):
+            relative = path.relative_to(root)
+            if path.is_file() and path.suffix in suffixes and not any(
+                part.startswith(".") for part in relative.parts
+            ):
+                files[relative.as_posix()] = relative.as_posix()
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        info = zipfile.ZipInfo("SecondThought Setup.command")
-        info.external_attr = 0o100755 << 16
-        info.compress_type = zipfile.ZIP_DEFLATED
-        script = (SCRIPTS / "SecondThought-Setup-macOS.command").read_bytes()
-        archive.writestr(info, script.replace(b"\r\n", b"\n"))
+        for source, target in files.items():
+            path = root / source
+            if path.resolve() != path:
+                raise ValueError(f"Symlinks are unsupported in extension releases: {source}")
+            info = zipfile.ZipInfo(f"SecondThought/{target}")
+            info.create_system = 3
+            info.external_attr = (0o100755 if target.endswith(".command") else 0o100644) << 16
+            payload = path.read_bytes()
+            if target.endswith(".command"):
+                payload = payload.replace(b"\r\n", b"\n")
+            archive.writestr(info, payload, compress_type=zipfile.ZIP_DEFLATED)
     return buffer.getvalue()
 
 
@@ -326,7 +352,7 @@ def create_app(service=None, *, service_factory=None, scorer_factory=None, lab_o
                         if page == 'steering' else [],
                     steering_features=[get_catalog().features[key].label for key in HOME_STEERING_FEATURES]
                     if page == "home" else [],
-                    extension_api_url=EXTENSION_API_URL,
+                    extension_download=EXTENSION_DOWNLOAD,
                     navigation=[] if lab_only else
                     [(key, page_path, label) for key, (page_path, label, _) in PAGES.items()],
                     lab_only=lab_only,
@@ -353,21 +379,16 @@ def create_app(service=None, *, service_factory=None, scorer_factory=None, lab_o
         app.add_api_route(old_path, redirect_handler(target), include_in_schema=False)
 
     if not lab_only:
-        @app.get(WINDOWS_SETUP, include_in_schema=False)
-        async def windows_setup():
+        @app.get(EXTENSION_DOWNLOAD, include_in_schema=False)
+        def extension_setup():
             return Response(
-                (SCRIPTS / "SecondThought-Setup-Windows.cmd").read_bytes(),
-                media_type="application/octet-stream",
-                headers={"Content-Disposition": 'attachment; filename="SecondThought-Setup.cmd"'},
-            )
-
-        @app.get(MAC_SETUP, include_in_schema=False)
-        async def mac_setup():
-            return Response(
-                mac_setup_zip(),
+                extension_setup_zip(),
                 media_type="application/zip",
-                headers={"Content-Disposition": 'attachment; filename="SecondThought-Setup-macOS.zip"'},
+                headers={"Content-Disposition": 'attachment; filename="SecondThought-Extension.zip"',
+                         "Cache-Control": "no-cache"},
             )
+        for old_download in (WINDOWS_SETUP, MAC_SETUP):
+            app.add_api_route(old_download, redirect_handler(EXTENSION_DOWNLOAD), include_in_schema=False)
 
     # A versioned prefix also versions every relative ES-module import.
     app.mount(FRONTEND_ASSETS, FrontendFiles(directory=FRONTEND / 'assets'), name='versioned_assets')

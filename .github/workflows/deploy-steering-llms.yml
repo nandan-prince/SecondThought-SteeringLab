@@ -7,6 +7,8 @@ on:
       - .github/workflows/deploy-steering-llms.yml
       - artifacts/**
       - deploy/**
+      - extension/**
+      - scripts/**
       - src/**
       - website/**
       - pyproject.toml
@@ -24,7 +26,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy CPU lab to AWS
+    name: Deploy SecondThought on AWS CPU
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

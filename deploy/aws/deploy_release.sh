@@ -90,4 +90,20 @@ curl --fail --silent --show-error \
   --retry 12 --retry-delay 5 --retry-all-errors \
   "https://${public_host}/health/ready"
 echo
-echo "Steering LLMs deployed: https://${public_host}/"
+for path in / /explore /community /evaluation /assets/eval-results.json; do
+  curl --fail --silent --show-error --output /dev/null "https://${public_host}${path}"
+done
+curl --fail --silent --show-error "https://${public_host}/downloads/SecondThought-Extension.zip" |
+  python3 -c '
+import io, sys, zipfile
+with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as bundle:
+    required = {
+        "SecondThought/extension/frontend/manifest.json",
+        "SecondThought/extension/api/server.py",
+        "SecondThought/SecondThought-Setup-macOS.command",
+        "SecondThought/SecondThought-Setup-Windows.cmd",
+    }
+    if not required.issubset(bundle.namelist()) or bundle.testzip() is not None:
+        raise SystemExit("The published extension ZIP is invalid")
+'
+echo "SecondThought deployed: https://${public_host}/"
