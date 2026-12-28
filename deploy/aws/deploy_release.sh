@@ -107,3 +107,7 @@ with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as bundle:
         raise SystemExit("The published extension ZIP is invalid")
 '
 echo "SecondThought deployed: https://${public_host}/"
+if [[ -n ${GITHUB_STEP_SUMMARY:-} ]]; then
+  printf '### SecondThought deployment\n\n[Open SecondThought](https://%s/) · [Steering Lab](https://%s/explore) · [Extension setup](https://%s/community#install)\n' \
+    "$public_host" "$public_host" "$public_host" >> "$GITHUB_STEP_SUMMARY"
+fi

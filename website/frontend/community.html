@@ -66,6 +66,11 @@
             Download extension ZIP <span aria-hidden="true">↓</span>
           </a>
           <p>Extract the ZIP to a folder you plan to keep. On Mac, open <strong>SecondThought-Setup-macOS.command</strong>. On Windows, open <strong>SecondThought-Setup-Windows.cmd</strong>. Setup downloads the writing model and its dependencies.</p>
+          <details class="friendly-note">
+            <summary>macOS says the setup file was not opened</summary>
+            <p>This release uses an unsigned setup script. If you downloaded it directly from this site and trust the file, click <strong>Done</strong> in the alert. Open <strong>System Settings → Privacy &amp; Security</strong>, scroll to <strong>Security</strong>, and click <strong>Open Anyway</strong> for the SecondThought setup. Confirm when prompted.</p>
+            <p><a class="text-link" href="https://support.apple.com/en-us/102445">Apple’s instructions for opening an unsigned download</a></p>
+          </details>
         </li>
 
         <li class="install-step">
@@ -105,7 +110,7 @@
           </details>
           <details>
             <summary>Why does my computer warn me about it?</summary>
-            <p>We're a student project, so Microsoft and Apple haven't signed our setup file. Everything it does is open to read in our <a class="text-link" href="https://github.com/ayman-tech/SecondThought/wiki" target="_blank" rel="noopener">guide on GitHub ↗</a>.</p>
+            <p>The setup scripts are unsigned. You can review the <a class="text-link" href="https://github.com/nandan-prince/SecondThought-SteeringLab/tree/master/scripts">setup source on GitHub</a> before running them.</p>
           </details>
           <details>
             <summary>Do I have to keep that window open?</summary>
