@@ -2,6 +2,12 @@
 
 SecondThought helps people revise harsh or informal workplace messages before sending them. The **Chrome extension** runs a fine-tuned T5 model locally, shows what changed, and lets the writer decide whether to use the suggestion. The **Steering Lab** lets you explore how changing the feature, layer, pooling, or strength affects rewrites from Qwen2.5-0.5B-Instruct.
 
+## Try SecondThought
+
+**[Try the live Steering Lab](https://steering-llms.3.147.5.58.sslip.io/explore)** · [Product homepage](https://steering-llms.3.147.5.58.sslip.io/) · [Get the browser extension](https://steering-llms.3.147.5.58.sslip.io/community#install) · [View evaluation results](https://steering-llms.3.147.5.58.sslip.io/evaluation)
+
+In the lab, enter a draft, enable **Formality**, and adjust the strength to see how the rewrite changes. The browser extension has a separate download for running rewrites locally on macOS or Windows.
+
 [Final report](reports/final/report.md) · [Extension setup](extension/README.md#install) · [Benchmark reproduction](research/steering_experimentation/README.md#reproduce-the-report-benchmark)
 
 ![SecondThought Chrome extension showing a suggested rewrite with highlighted changes and controls to replace, copy, or dismiss it](reports/final/images/extension-response.png)
